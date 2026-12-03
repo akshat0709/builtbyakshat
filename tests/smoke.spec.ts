@@ -90,4 +90,44 @@ test.describe("Smoke Tests", () => {
     expect(body).toContain("EMAIL;TYPE=INTERNET,HOME:akshat070906@gmail.com");
     expect(body).toContain("END:VCARD");
   });
+
+  test("Orange Taxi renders all 4 public app links & QR codes, and new project pages load", async ({
+    page,
+    request,
+  }) => {
+    const res = await page.goto("/built/orange-taxi");
+    expect(res?.status()).toBe(200);
+    await expect(
+      page.locator('a[href="https://apps.apple.com/app/orange-taxi/id6841031813"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('a[href="https://apps.apple.com/app/id6841032658"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('a[href="https://play.google.com/store/apps/details?id=com.orangetaxi.rider"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('a[href="https://play.google.com/store/apps/details?id=com.orangetaxi.chauffeur"]')
+    ).toBeVisible();
+
+    for (const qr of [
+      "/qr/orange-taxi-rider-ios.svg",
+      "/qr/orange-taxi-rider-android.svg",
+      "/qr/orange-taxi-driver-ios.svg",
+      "/qr/orange-taxi-driver-android.svg",
+    ]) {
+      const qrRes = await request.get(qr);
+      expect(qrRes.status(), `Expected ${qr} to be served`).toBe(200);
+    }
+
+    for (const [path, heading] of [
+      ["/built/sentinelfl", "SentinelFL"],
+      ["/built/foodbridge", "FoodBridge"],
+      ["/built/trojan-demo", "Trojan Horse Attack Demonstration"],
+    ]) {
+      const r = await page.goto(path);
+      expect(r?.status(), `Expected ${path} to return 200`).toBe(200);
+      await expect(page.locator("h1")).toContainText(heading);
+    }
+  });
 });

@@ -6,14 +6,14 @@ import { absoluteUrl } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Things I've Built | Akshat Gupta",
   description:
-    "Index of software and hardware systems built by Akshat Gupta: Orange Taxi (electric ride-hailing PWA), Autonomous Rescue Robot (GPS-denied path planning), and Animal Detection on Locomotive Tracks.",
+    "Index of software, ML, cybersecurity, and hardware systems built by Akshat Gupta: Orange Taxi, SentinelFL, FoodBridge, Autonomous Rescue Robot, Animal Detection, and Trojan Attack Lab.",
   alternates: {
     canonical: "/built",
   },
   openGraph: {
     title: "Things I've Built | Akshat Gupta",
     description:
-      "Index of software and hardware systems built by Akshat Gupta: Orange Taxi, Autonomous Rescue Robot, and Animal Detection on Locomotive Tracks.",
+      "Index of software, ML, cybersecurity, and hardware systems built by Akshat Gupta: Orange Taxi, SentinelFL, FoodBridge, Autonomous Rescue Robot, Animal Detection, and Trojan Attack Lab.",
     url: absoluteUrl("/built"),
   },
 };

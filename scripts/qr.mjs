@@ -16,6 +16,29 @@ const slugs = [
   "orange-taxi",
   "autonomous-rescue-robot",
   "animal-detection",
+  "sentinelfl",
+  "foodbridge",
+  "trojan-demo",
+];
+
+// Public Orange Taxi mobile store apps (scan-to-install QR codes)
+const orangeTaxiApps = [
+  {
+    file: "orange-taxi-rider-ios.svg",
+    url: "https://apps.apple.com/app/orange-taxi/id6841031813",
+  },
+  {
+    file: "orange-taxi-rider-android.svg",
+    url: "https://play.google.com/store/apps/details?id=com.orangetaxi.rider",
+  },
+  {
+    file: "orange-taxi-driver-ios.svg",
+    url: "https://apps.apple.com/app/id6841032658",
+  },
+  {
+    file: "orange-taxi-driver-android.svg",
+    url: "https://play.google.com/store/apps/details?id=com.orangetaxi.chauffeur",
+  },
 ];
 
 async function generateQRCodes() {
@@ -40,6 +63,21 @@ async function generateQRCodes() {
     });
 
     console.log(`✓ Generated ${slug}.png -> ${targetUrl}`);
+  }
+
+  for (const app of orangeTaxiApps) {
+    const filePath = path.join(outputDir, app.file);
+    const svg = await QRCode.toString(app.url, {
+      type: "svg",
+      margin: 1,
+      color: {
+        dark: "#1A1A1A",
+        light: "#FFFFFF",
+      },
+      errorCorrectionLevel: "M",
+    });
+    fs.writeFileSync(filePath, svg, "utf8");
+    console.log(`✓ Generated ${app.file} -> ${app.url}`);
   }
 
   console.log("All QR codes generated in public/qr/");

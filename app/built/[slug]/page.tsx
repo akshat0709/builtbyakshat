@@ -8,7 +8,11 @@ import { SITE_URL } from "@/lib/site";
 import { TaxiDoodle } from "@/components/doodles/TaxiDoodle";
 import { RobotDoodle } from "@/components/doodles/RobotDoodle";
 import { TrainDoodle } from "@/components/doodles/TrainDoodle";
+import { CircuitChipDoodle } from "@/components/doodles/CircuitChipDoodle";
+import { LightbulbDoodle } from "@/components/doodles/LightbulbDoodle";
+import { WrenchDoodle } from "@/components/doodles/WrenchDoodle";
 import { MediaGallery } from "@/components/ui/MediaGallery";
+import { ProductAppLinks } from "@/components/ui/ProductAppLinks";
 
 interface ProductPageProps {
   params: {
@@ -88,11 +92,11 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
   const getStatusBadgeStyle = (status: Product["status"]) => {
     switch (status) {
       case "live":
-        return "bg-teal text-white border-ink";
+        return "bg-forest text-white border-ink";
       case "pre-launch":
         return "bg-sunny text-ink border-ink";
       case "prototype":
-        return "bg-tomato text-white border-ink";
+        return "bg-coral text-ink border-ink";
     }
   };
 
@@ -104,8 +108,13 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
         return <RobotDoodle className="w-16 h-16" decorative />;
       case "animal-detection":
         return <TrainDoodle className="w-20 h-14" decorative />;
+      case "sentinelfl":
+        return <CircuitChipDoodle className="w-16 h-16" decorative />;
+      case "foodbridge":
+        return <LightbulbDoodle className="w-16 h-16" decorative />;
+      case "trojan-demo":
       default:
-        return null;
+        return <WrenchDoodle className="w-16 h-16" decorative />;
     }
   };
 
@@ -285,6 +294,18 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
 
         {/* Real Media Slots & Field Proof */}
         <MediaGallery media={product.media} productName={product.name} />
+
+        {/* Public Mobile Apps & QR Codes */}
+        {product.appLinks && product.appLinks.length > 0 && (
+          <ProductAppLinks apps={product.appLinks} />
+        )}
+
+        {/* Status / Pending Repo Note */}
+        {product.statusNote && (
+          <div className="mb-8 p-4 rounded-xl bg-sunny/20 dark:bg-sunny/10 border-2 border-dashed border-ink dark:border-sunny/60 font-mono text-xs sm:text-sm font-semibold text-ink dark:text-cream">
+            {product.statusNote}
+          </div>
+        )}
 
         {/* Action Buttons Row */}
         <div className="pt-6 border-t border-ink/15 dark:border-cream/15 flex flex-wrap items-center gap-3">

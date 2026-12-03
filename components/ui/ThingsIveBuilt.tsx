@@ -6,6 +6,9 @@ import { builderProfile } from "@/data/profile";
 import { TaxiDoodle } from "@/components/doodles/TaxiDoodle";
 import { RobotDoodle } from "@/components/doodles/RobotDoodle";
 import { TrainDoodle } from "@/components/doodles/TrainDoodle";
+import { CircuitChipDoodle } from "@/components/doodles/CircuitChipDoodle";
+import { LightbulbDoodle } from "@/components/doodles/LightbulbDoodle";
+import { WrenchDoodle } from "@/components/doodles/WrenchDoodle";
 import { ProductStatus } from "@/data/products";
 
 export function ThingsIveBuilt() {
@@ -16,7 +19,9 @@ export function ThingsIveBuilt() {
     setPeeledCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const renderDoodle = (type: "taxi" | "robot" | "train") => {
+  const renderDoodle = (
+    type: "taxi" | "robot" | "train" | "chip" | "lightbulb" | "wrench"
+  ) => {
     switch (type) {
       case "taxi":
         return <TaxiDoodle className="w-24 h-16" decorative />;
@@ -24,6 +29,12 @@ export function ThingsIveBuilt() {
         return <RobotDoodle className="w-20 h-20" decorative />;
       case "train":
         return <TrainDoodle className="w-24 h-16" decorative />;
+      case "chip":
+        return <CircuitChipDoodle className="w-20 h-20" decorative />;
+      case "lightbulb":
+        return <LightbulbDoodle className="w-20 h-20" decorative />;
+      case "wrench":
+        return <WrenchDoodle className="w-20 h-20" decorative />;
     }
   };
 
@@ -43,11 +54,11 @@ export function ThingsIveBuilt() {
   const getStatusBadgeStyle = (status: ProductStatus) => {
     switch (status) {
       case "live":
-        return "bg-teal text-white border-ink";
+        return "bg-forest text-white border-ink";
       case "pre-launch":
         return "bg-sunny text-ink border-ink";
       case "prototype":
-        return "bg-tomato text-white border-ink";
+        return "bg-coral text-ink border-ink";
     }
   };
 
@@ -81,8 +92,8 @@ export function ThingsIveBuilt() {
         </div>
       </div>
 
-      {/* 3 Tilted Polaroid Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* Tilted Polaroid Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {builtProjects.map((project, idx) => {
           const isPeeled = !!peeledCards[project.id];
           const tiltClass = tilts[idx % tilts.length];

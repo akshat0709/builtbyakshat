@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { DoorProject } from "./ProjectDoors";
+import { ProductAppLinks } from "./ProductAppLinks";
 
 interface ProjectRoomModalProps {
   project: DoorProject | null;
@@ -155,6 +156,18 @@ export function ProjectRoomModal({ project, onClose }: ProjectRoomModalProps) {
                 ))}
               </div>
             </div>
+
+            {/* Public Mobile Apps & QR Codes (e.g. Orange Taxi Rider & Driver apps) */}
+            {project.appLinks && project.appLinks.length > 0 && (
+              <ProductAppLinks apps={project.appLinks} compact />
+            )}
+
+            {/* Status / Upcoming Repo Note */}
+            {project.statusNote && (
+              <div className="p-3.5 rounded-xl bg-sunny/20 dark:bg-sunny/10 border-2 border-dashed border-ink dark:border-sunny/60 font-mono text-xs font-semibold text-charcoal dark:text-stone-light">
+                {project.statusNote}
+              </div>
+            )}
 
             {/* External Links */}
             <div className="pt-4 border-t border-charcoal/15 dark:border-stone-line/20 flex flex-wrap items-center gap-3">

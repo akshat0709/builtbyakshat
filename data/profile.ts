@@ -29,7 +29,7 @@ export interface BuiltProjectItem {
   status: ProductStatus;
   verifyLinks: VerifyLink[];
   builderNote?: string;
-  doodle: "taxi" | "robot" | "train";
+  doodle: "taxi" | "robot" | "train" | "chip" | "lightbulb" | "wrench";
 }
 
 export interface SkillCategory {
@@ -186,6 +186,56 @@ export const builderProfile: BuilderProfile = {
         },
       ],
       doodle: "train",
+    },
+    {
+      id: "sentinelfl",
+      title: "SentinelFL",
+      description:
+        "Federated IoT threat intelligence and intrusion detection platform using FedAvg and PyTorch",
+      stack: ["React", "TypeScript", "FastAPI", "PyTorch", "Supabase"],
+      link: "https://sentinelfl.vercel.app/",
+      status: PRODUCTS["sentinelfl"].status,
+      builderNote: PRODUCTS["sentinelfl"].builderNote,
+      verifyLinks: [
+        { label: "Live App", url: "https://sentinelfl.vercel.app/" },
+        {
+          label: "GitHub",
+          url: "https://github.com/akshat0709/SentinelFL",
+        },
+      ],
+      doodle: "chip",
+    },
+    {
+      id: "foodbridge",
+      title: "FoodBridge",
+      description:
+        "Big Data food redistribution & ML waste-prediction platform connecting hostel messes with NGOs",
+      stack: ["React", "TypeScript", "Express", "MongoDB", "FastAPI", "Scikit-learn"],
+      link: "https://foodbridge-orpin.vercel.app/admin/overview",
+      status: PRODUCTS["foodbridge"].status,
+      builderNote: PRODUCTS["foodbridge"].builderNote,
+      verifyLinks: [
+        {
+          label: "Live Console",
+          url: "https://foodbridge-orpin.vercel.app/admin/overview",
+        },
+        {
+          label: "GitHub",
+          url: "https://github.com/akshat0709/foodbridge",
+        },
+      ],
+      doodle: "lightbulb",
+    },
+    {
+      id: "trojan-demo",
+      title: "Trojan Horse Attack Demo",
+      description:
+        "Controlled security lab demonstrating trojan concealment & behavioral detection (GitHub repo coming soon)",
+      stack: ["Cybersecurity", "Payload Analysis", "Host & Network Telemetry"],
+      status: PRODUCTS["trojan-demo"].status,
+      builderNote: PRODUCTS["trojan-demo"].builderNote,
+      verifyLinks: [],
+      doodle: "wrench",
     },
   ],
   skills: [

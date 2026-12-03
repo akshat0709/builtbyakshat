@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { PRODUCTS, type AppStoreLink } from "@/data/products";
 
 export interface DoorProject {
   id: string;
@@ -18,6 +19,8 @@ export interface DoorProject {
   metrics: string[];
   liveUrl?: string;
   repoUrl?: string;
+  appLinks?: AppStoreLink[];
+  statusNote?: string;
   badge?: string;
 }
 
@@ -29,14 +32,15 @@ export const DOORS_DATA: DoorProject[] = [
     doorColorDark: "#182236",
     brassTitle: "FULL-STACK WEB",
     projectName: "Orange Taxi: Electric Ride-Hailing",
-    tagline: "Dispatch engine for a pre-launch, all-electric cab service in Delhi NCR.",
-    category: "Full-Stack Web & PWA",
+    tagline: "Dispatch engine & 4 public Rider/Driver mobile apps for an all-electric cab service in Delhi NCR.",
+    category: "Full-Stack Web & Mobile Apps",
     role: "Full-Stack Developer Intern (Sep 2026 — Present)",
     stack: ["Next.js", "TypeScript", "Supabase Realtime", "Nitro", "PostgreSQL", "Tailwind CSS"],
     description:
-      "Building the ride dispatch engine: realtime ride requests and driver location streaming over Supabase Realtime channels, Nitro server routes for dispatch logic, in-ride chat, and an in-app UPI QR flow for reconciling driver cash handovers.",
-    metrics: ["Realtime dispatch over Supabase channels", "Nitro backend for dispatch logic", "In-app UPI QR handover flow"],
+      "Building the ride dispatch engine: realtime ride requests and driver location streaming over Supabase Realtime channels, Nitro server routes for dispatch logic, in-ride chat, an in-app UPI QR flow for reconciling driver cash handovers, alongside public iOS and Android Rider & Driver apps.",
+    metrics: ["4 public iOS & Android apps", "Realtime dispatch over Supabase", "In-app UPI QR handover flow"],
     liveUrl: "https://orange-taxi.com",
+    appLinks: PRODUCTS["orange-taxi"].appLinks,
     badge: "Now: Internship",
   },
   {
@@ -105,6 +109,59 @@ export const DOORS_DATA: DoorProject[] = [
     metrics: ["Canvas Verlet rope", "Web Audio synthesis", "Zero 3D dependencies"],
     repoUrl: "https://github.com/akshat0709/builtbyakshat",
     badge: "Lab",
+  },
+  {
+    id: "sentinelfl",
+    doorNumber: "06",
+    doorColor: "#1C3D3A",
+    doorColorDark: "#122927",
+    brassTitle: "FEDERATED SECURITY",
+    projectName: "SentinelFL",
+    tagline: "Federated IoT threat intelligence and intrusion detection platform using FedAvg and PyTorch.",
+    category: "Cybersecurity & Federated ML",
+    role: "Full-Stack & Federated ML Engineer",
+    stack: ["React", "TypeScript", "FastAPI", "PyTorch", "Supabase", "FedAvg"],
+    description:
+      "Detects malicious IoT network flow traffic without centralizing raw telemetry. Runs sample-weighted FedAvg across 10 simulated clients, serves PyTorch FLMLP ModelBundles, validates CIC IoT 2023 / Edge-IIoTset / N-BaIoT schemas, and provides batch inference plus a single-flow threat simulator.",
+    metrics: ["Privacy-preserving FedAvg (10 clients)", "PyTorch FLMLP ModelBundles", "CIC IoT 2023 & Edge-IIoT adapters"],
+    liveUrl: "https://sentinelfl.vercel.app/",
+    repoUrl: "https://github.com/akshat0709/SentinelFL",
+    badge: "Live",
+  },
+  {
+    id: "foodbridge",
+    doorNumber: "07",
+    doorColor: "#1F4D2E",
+    doorColorDark: "#153620",
+    brassTitle: "BIG DATA & LOGISTICS",
+    projectName: "FoodBridge",
+    tagline: "Big Data food redistribution and waste-prediction platform connecting hostel messes with NGOs.",
+    category: "Distributed Systems & ML",
+    role: "Full-Stack & Data Systems Developer",
+    stack: ["React", "TypeScript", "Express", "MongoDB", "FastAPI", "Scikit-learn", "Leaflet"],
+    description:
+      "Coordinates high-throughput surplus food recovery across hostel messes and partner NGOs using MongoDB 2dsphere geospatial matching, atomic findOneAndUpdate claiming, an aggregation Pipeline Inspector with explain('executionStats'), and a FastAPI waste forecasting service.",
+    metrics: ["2dsphere geospatial matching", "Atomic pickup reservation", "FastAPI + GBDT waste forecasting"],
+    liveUrl: "https://foodbridge-orpin.vercel.app/admin/overview",
+    repoUrl: "https://github.com/akshat0709/foodbridge",
+    badge: "Live",
+  },
+  {
+    id: "trojan-demo",
+    doorNumber: "08",
+    doorColor: "#5C1F24",
+    doorColorDark: "#3F1418",
+    brassTitle: "SECURITY LAB",
+    projectName: "Trojan Horse Attack Demo",
+    tagline: "Controlled lab demonstration showing trojan payload concealment and behavioral detection.",
+    category: "Cybersecurity Demonstration",
+    role: "Cybersecurity Researcher & Builder",
+    stack: ["Cybersecurity", "Payload Analysis", "Host & Network Telemetry", "Controlled Lab"],
+    description:
+      "A hands-on security demonstration showing how a trojan payload disguises itself inside an apparently benign program, how its side effects surface in process and network telemetry, and how defenders detect it early.",
+    metrics: ["Controlled lab demonstration", "Execution & telemetry trace", "GitHub repo coming soon"],
+    statusNote: "Not pushed to GitHub yet — repository link will be added once published.",
+    badge: "Repo Soon",
   },
 ];
 
@@ -347,7 +404,7 @@ export function ProjectDoors({ onSelectProject, openDoorId = null }: ProjectDoor
 
       {/* Wall with a skirting board running under the doors */}
       <div className="relative">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-8 gap-y-10 items-start justify-items-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 xl:gap-x-8 gap-y-10 items-start justify-items-center">
           {DOORS_DATA.map((door) => (
             <Door
               key={door.id}
