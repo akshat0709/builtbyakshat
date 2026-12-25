@@ -11,6 +11,39 @@ const SLUGS =
 const nextConfig = {
   poweredByHeader: false,
   env: { RESUME_URL: existsSync(`./public${RESUME}`) ? RESUME : "" },
+  async headers() {
+    // Pages are static, so inline scripts cannot carry a nonce; everything else is limited to this origin.
+    const csp = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "form-action 'none'",
+      "frame-ancestors 'none'",
+    ].join("; ");
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
+      },
+      {
+        // A badge opened on its own is an SVG document: allow no scripts there at all.
+        source: "/badge/:slug",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; style-src 'unsafe-inline'" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       // Links and printed QR codes already in the wild: /?ref=<slug> and /?ref=qr-<slug>

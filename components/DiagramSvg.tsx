@@ -91,7 +91,6 @@ export function DiagramSvg({ diagram, id, mini = false, selected, onSelect }: Pr
               role: "button",
               tabIndex: 0,
               "aria-pressed": on,
-              "aria-label": n.sub ? `${n.label} ${n.sub}` : n.label,
               onClick: () => onSelect(n.id),
               onKeyDown: (ev: React.KeyboardEvent) => {
                 if (ev.key === "Enter" || ev.key === " ") {
@@ -123,7 +122,7 @@ export function DiagramSvg({ diagram, id, mini = false, selected, onSelect }: Pr
               fill={n.key ? COLOR.ground : COLOR.cream}
               style={mini ? { fontStretch: "75%" } : undefined}
             >
-              {label}
+              {label}{" "}
             </text>
             {n.sub && !mini && (
               <text x={n.x + n.w / 2} y={n.y + n.h / 2 + 18} textAnchor="middle" fontSize="13.5" fill={n.key ? COLOR.ground : COLOR.muted} style={{ fontStretch: "88%" }}>

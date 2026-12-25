@@ -1,6 +1,6 @@
 # Akshat Gupta, portfolio
 
-Next.js 14 (App Router), TypeScript and Tailwind CSS. Every page is static except the badge and link-preview image routes.
+Next.js 15 (App Router), TypeScript and Tailwind CSS. Every page is static except the badge and link-preview image routes.
 
 ## Run it
 

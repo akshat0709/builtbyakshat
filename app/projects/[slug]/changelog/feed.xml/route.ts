@@ -3,9 +3,7 @@ import { getProduct, PRODUCTS } from "@/data/products";
 import { SITE_URL } from "@/lib/site";
 
 interface RouteParams {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 }
 
 export function generateStaticParams() {
@@ -15,7 +13,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(request: NextRequest, { params }: RouteParams) {
-  const product = getProduct(params.slug);
+  const product = getProduct((await params).slug);
   if (!product) {
     return new NextResponse("Product not found", { status: 404 });
   }

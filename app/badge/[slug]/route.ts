@@ -2,13 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProduct } from "@/data/products";
 
 interface RouteParams {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 }
 
 export async function GET(request: NextRequest, { params }: RouteParams) {
-  const { slug } = params;
+  const { slug } = await params;
   const searchParams = request.nextUrl.searchParams;
 
   const theme = searchParams.get("theme") === "dark" ? "dark" : "light";

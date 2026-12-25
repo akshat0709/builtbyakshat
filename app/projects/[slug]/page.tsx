@@ -6,7 +6,7 @@ import { getProduct, PRODUCTS, type Product } from "@/data/products";
 import { CASE_STUDIES } from "@/data/case-studies";
 import type { Block } from "@/data/case-studies/types";
 import { profile } from "@/data/profile";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, jsonLd } from "@/lib/site";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { AppLinks } from "@/components/AppLinks";
 import { CopyText } from "@/components/CopyText";
@@ -16,7 +16,7 @@ import { RoundsChart } from "@/components/RoundsChart";
 import { StatusLine } from "@/components/StatusLine";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export const dynamicParams = false;
@@ -25,8 +25,8 @@ export function generateStaticParams() {
   return Object.keys(PRODUCTS).map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const product = getProduct(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = getProduct((await params).slug);
   if (!product) return {};
   const url = `/projects/${product.slug}`;
   const images = [{ url: `/api/og?ref=${product.slug}`, width: 1200, height: 630, alt: `${product.name}, a project by Akshat Gupta` }];
@@ -39,8 +39,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function ProjectPage({ params }: Props) {
-  const product = getProduct(params.slug);
+export default async function ProjectPage({ params }: Props) {
+  const product = getProduct((await params).slug);
   if (!product) notFound();
   const study = CASE_STUDIES[product.slug];
 
@@ -66,7 +66,7 @@ export default function ProjectPage({ params }: Props) {
   return (
     <article>
       <AnalyticsTracker refSlug={product.slug} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
 
       <header className="border-b border-line py-10 sm:py-14">
         <Link href="/projects" className="link text-base text-muted">All projects</Link>

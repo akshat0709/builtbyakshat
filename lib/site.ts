@@ -5,3 +5,8 @@ export const SITE_URL =
 export function absoluteUrl(path = ""): string {
   return `${SITE_URL}${path && !path.startsWith("/") ? "/" : ""}${path}`;
 }
+
+/** JSON for a <script> tag. Escaping "<" stops any value from closing the tag. */
+export function jsonLd(data: object): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

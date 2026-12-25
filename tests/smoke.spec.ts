@@ -137,6 +137,18 @@ test("resume downloads and no page mentions a CGPA", async ({ page, request }) =
   }
 });
 
+test("security headers are set and pages run without policy errors", async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && !m.text().includes("_vercel") && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const path of ["/", "/projects/opsly", "/embed", "/contact"]) await page.goto(path);
+  expect(errors.filter((e) => !/404/.test(e))).toEqual([]);
+  const headers = (await request.get("/")).headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect((await request.get("/badge/opsly")).headers()["content-security-policy"]).toContain("default-src 'none'");
+});
+
 test("badges, contact card, feeds and security.txt respond", async ({ request }) => {
   const badge = await request.get("/badge/orange-taxi");
   expect(badge.headers()["content-type"]).toContain("image/svg+xml");

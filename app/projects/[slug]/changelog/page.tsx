@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getProduct, PRODUCTS } from "@/data/products";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export const dynamicParams = false;
@@ -13,8 +13,8 @@ export function generateStaticParams() {
   return Object.keys(PRODUCTS).map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const product = getProduct(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = getProduct((await params).slug);
   if (!product) return {};
   const url = `/projects/${product.slug}/changelog`;
   return {
@@ -25,8 +25,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function ChangelogPage({ params }: Props) {
-  const product = getProduct(params.slug);
+export default async function ChangelogPage({ params }: Props) {
+  const product = getProduct((await params).slug);
   if (!product) notFound();
   const entries = [...(product.changelog ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   return (
