@@ -8,12 +8,13 @@ import type { Block } from "@/data/case-studies/types";
 import { profile } from "@/data/profile";
 import { absoluteUrl, jsonLd } from "@/lib/site";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
-import { AppLinks } from "@/components/AppLinks";
 import { CopyText } from "@/components/CopyText";
 import { DiagramFigure } from "@/components/DiagramFigure";
 import { Rich } from "@/components/Rich";
 import { RoundsChart } from "@/components/RoundsChart";
-import { StatusLine } from "@/components/StatusLine";
+import { ProjectDoodle } from "@/components/doodles";
+import { ProductAppLinks } from "@/components/ui/ProductAppLinks";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -68,28 +69,39 @@ export default async function ProjectPage({ params }: Props) {
       <AnalyticsTracker refSlug={product.slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
 
-      <header className="border-b border-line py-10 sm:py-14">
-        <Link href="/projects" className="link text-base text-muted">All projects</Link>
-        <h1 className="mt-4 text-[clamp(3rem,9vw,6.5rem)] leading-[0.9]">{product.name}</h1>
-        <p className="mt-6 max-w-[46ch] text-2xl leading-snug">{product.oneLiner}</p>
-        <dl className="mt-7 grid max-w-prose grid-cols-[5rem_1fr] gap-y-1.5 text-base">
-          <dt className="text-muted">Role</dt>
-          <dd>{product.role}</dd>
-          <dt className="text-muted">Built with</dt>
-          <dd>{product.stack.join(", ")}</dd>
-          <dt className="text-muted">Status</dt>
-          <dd><StatusLine product={product} /></dd>
+      <Link href="/projects" className="btn-quiet mt-4">
+        <span aria-hidden="true">←</span> All projects
+      </Link>
+
+      <header className="card relative mt-5">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <div className="tile self-start !p-2">
+            <ProjectDoodle slug={product.slug} className="h-16 w-20" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="label">Built by {profile.name}</p>
+              <StatusBadge status={product.status} />
+            </div>
+            <h1 className="mt-1 text-4xl sm:text-5xl lg:text-6xl">{product.name}</h1>
+          </div>
+        </div>
+        <p className="mt-6 max-w-3xl text-lg font-medium leading-relaxed sm:text-xl">{product.oneLiner}</p>
+        <dl className="mt-6 grid gap-3 md:grid-cols-3">
+          <div className="tile"><dt className="label">Role</dt><dd className="mt-1 text-[15px]">{product.role}</dd></div>
+          <div className="tile"><dt className="label">Built with</dt><dd className="mt-1 text-[15px]">{product.stack.join(", ")}</dd></div>
+          <div className="tile"><dt className="label">Status</dt><dd className="mt-1 text-[15px]">{product.statusNote}</dd></div>
         </dl>
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {product.productUrl && <Ext className="btn-primary" href={product.productUrl}>{product.productLabel}</Ext>}
           {product.repoUrl && <Ext className="btn-quiet" href={product.repoUrl}>View source on GitHub</Ext>}
           <CopyText text={absoluteUrl(`/projects/${product.slug}`)} label="Copy link" />
         </div>
       </header>
 
-      <div className="lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-14">
+      <div className="lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-10">
         <nav aria-label="On this page" className="no-print hidden lg:block">
-          <ul className="sticky top-24 space-y-1 pt-12 text-base">
+          <ul className="sticky top-20 space-y-1 pt-10 font-mono text-[13px]">
             {toc.map(([id, label]) => (
               <li key={id}>
                 <a className="block py-1.5 text-muted hover:text-cream" href={`#${id}`}>{label}</a>
@@ -98,34 +110,34 @@ export default async function ProjectPage({ params }: Props) {
           </ul>
         </nav>
 
-        <div className="min-w-0 pt-12">
-          <section id="overview" aria-labelledby="overview-t" className="copy">
-            <h2 id="overview-t" className="mb-5 text-4xl">Overview</h2>
+        <div className="min-w-0 pt-8">
+          <section id="overview" aria-labelledby="overview-t" className="card copy scroll-mt-20">
+            <h2 id="overview-t" className="mb-5 text-2xl sm:text-3xl">Overview</h2>
             <div className="max-w-prose">
               {(study?.overview.intro ?? [product.oneLiner]).map((p) => <p key={p}>{p}</p>)}
-              <h3 className="mb-2 mt-8 text-xl">The problem</h3>
+              <h3 className="mb-2 mt-8 text-lg">The problem</h3>
               <p>{product.problem}</p>
               {study && (
                 <>
                   <p>{study.overview.why}</p>
-                  <h3 className="mb-2 mt-8 text-xl">The approach</h3>
+                  <h3 className="mb-2 mt-8 text-lg">The approach</h3>
                   {study.overview.approach.map((p) => <p key={p}>{p}</p>)}
-                  <h3 className="mb-2 mt-8 text-xl">Who it is for</h3>
+                  <h3 className="mb-2 mt-8 text-lg">Who it is for</h3>
                   <p>{study.overview.users}</p>
                 </>
               )}
             </div>
-            <div className="mt-10 grid gap-8 rounded-lg border border-line bg-raised p-6 md:grid-cols-2">
+            <div className="mt-10 grid gap-8 rounded-xl border border-line bg-ink-deep p-5 sm:p-6 md:grid-cols-2">
               {study && (
                 <div>
-                  <h3 className="mb-2 text-xl">My part</h3>
+                  <h3 className="mb-2 text-lg">My part</h3>
                   <p>{study.overview.contribution.summary}</p>
                   <Bullets items={study.overview.contribution.items} />
                   {study.overview.contribution.others && <p className="mt-4 text-base text-muted">{study.overview.contribution.others}</p>}
                 </div>
               )}
               <div>
-                <h3 className="mb-2 text-xl">Worth knowing</h3>
+                <h3 className="mb-2 text-lg">Worth knowing</h3>
                 <Bullets items={product.highlights} />
               </div>
             </div>
@@ -165,7 +177,7 @@ export default async function ProjectPage({ params }: Props) {
                   <div className="space-y-10">
                     {study.decisions.map((d) => (
                       <div key={d.title} className="max-w-prose">
-                        <h3 className="text-2xl">{d.title}</h3>
+                        <h3 className="text-xl">{d.title}</h3>
                         <dl className="mt-3 space-y-3">
                           <Row term="Problem">{d.problem}</Row>
                           <Row term="Solution">{d.solution}</Row>
@@ -207,7 +219,7 @@ export default async function ProjectPage({ params }: Props) {
           )}
 
           <Section id="links" title="Links">
-            {product.appLinks && <AppLinks apps={product.appLinks} />}
+            {product.appLinks && <ProductAppLinks apps={product.appLinks} />}
             <ul className="space-y-2">
               {product.productUrl && <li><Ext className="link" href={product.productUrl}>{product.productLabel}</Ext></li>}
               {product.repoUrl && <li><Ext className="link" href={product.repoUrl}>Source on GitHub</Ext></li>}
@@ -234,8 +246,8 @@ export default async function ProjectPage({ params }: Props) {
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-t`} className="mt-16 border-t border-line pt-12">
-      <h2 id={`${id}-t`} className="mb-6 text-4xl">{title}</h2>
+    <section id={id} aria-labelledby={`${id}-t`} className="card mt-8 scroll-mt-20">
+      <h2 id={`${id}-t`} className="mb-6 text-2xl sm:text-3xl">{title}</h2>
       {children}
     </section>
   );
@@ -265,7 +277,7 @@ function Ext({ href, className, children }: { href: string; className: string; c
 function BlockView({ block }: { block: Block }) {
   return (
     <div className="mb-12">
-      <h3 className="mb-3 text-2xl">{block.title}</h3>
+      <h3 className="mb-3 text-xl">{block.title}</h3>
       <div className="copy max-w-prose">
         {block.body.map((p) => <p key={p}><Rich>{p}</Rich></p>)}
         {block.list && <Bullets items={block.list} />}
@@ -288,7 +300,7 @@ function BlockView({ block }: { block: Block }) {
       )}
       {block.code && (
         <figure className="mt-5 max-w-3xl">
-          <pre tabIndex={0} aria-label={block.code.caption} className="overflow-x-auto rounded-lg border border-line bg-raised p-4 font-mono text-[14px] leading-relaxed">
+          <pre tabIndex={0} aria-label={block.code.caption} className="overflow-x-auto rounded-lg border border-line bg-ink-deep p-4 font-mono text-[14px] leading-relaxed">
             <code>{block.code.text}</code>
           </pre>
           <figcaption className="mt-2 text-base text-muted">{block.code.caption}</figcaption>

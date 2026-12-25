@@ -30,16 +30,16 @@ export default async function ChangelogPage({ params }: Props) {
   if (!product) notFound();
   const entries = [...(product.changelog ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   return (
-    <div className="py-14">
-      <Link href={`/projects/${product.slug}`} className="link text-base text-muted">{product.name} case study</Link>
-      <h1 className="mt-4 text-6xl">{product.name} changelog</h1>
+    <div className="py-6">
+      <Link href={`/projects/${product.slug}`} className="btn-quiet">{product.name} case study</Link>
+      <h1 className="mt-6 text-3xl sm:text-4xl">{product.name} changelog</h1>
       {entries.length === 0 ? (
         <p className="mt-6">No release notes have been published yet.</p>
       ) : (
         <ol className="mt-10 space-y-8">
           {entries.map((e) => (
-            <li key={`${e.date}-${e.title}`} className="max-w-prose">
-              <h2 className="text-2xl">{e.title}</h2>
+            <li key={`${e.date}-${e.title}`} className="card">
+              <h2 className="text-xl">{e.title}</h2>
               <time dateTime={e.date} className="text-base text-muted">{e.date}</time>
               {e.note && <p className="mt-2">{e.note}</p>}
             </li>

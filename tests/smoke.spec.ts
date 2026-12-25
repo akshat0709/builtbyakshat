@@ -29,7 +29,7 @@ test("old links and printed QR codes reach the case study", async ({ page }) => 
       expect(new URL(page.url()).pathname, old).toBe(`/projects/${slug}`);
     }
   }
-  for (const [old, now] of [["/built", "/projects"], ["/toolbox", "/skills"], ["/uses", "/skills"], ["/now", "/skills"], ["/lab", "/projects"], ["/colophon", "/"]]) {
+  for (const [old, now] of [["/built", "/projects"], ["/toolbox", "/skills"]]) {
     await page.goto(old);
     expect(new URL(page.url()).pathname, old).toBe(now);
   }
@@ -37,7 +37,7 @@ test("old links and printed QR codes reach the case study", async ({ page }) => 
 
 test("an unknown ref shows the homepage and is never echoed", async ({ page }) => {
   await page.goto(`/?ref=${encodeURIComponent('<script>alert("xss")</script>')}`);
-  await expect(page.locator("h1")).toHaveText("Akshat Gupta");
+  await expect(page.locator("h1")).toContainText("Akshat Gupta, full-stack engineer");
   expect(await page.content()).not.toContain('alert("xss")');
 });
 
@@ -118,13 +118,61 @@ test("copy link copies the case study address", async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/projects\/receipt-verifier$/);
 });
 
+test("a door opens a room that leads to the case study, and closes with Escape", async ({ page }) => {
+  await page.goto("/");
+  const doors = page.getByRole("button", { name: /^Door \d+:/ });
+  await expect(doors).toHaveCount(slugs.length + 2);
+  const door = page.getByRole("button", { name: /^Door \d+: OPSLY/ });
+  await door.click();
+  const room = page.getByRole("dialog");
+  await expect(room.getByRole("heading", { name: "OPSLY" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(room).toBeHidden();
+  await expect(door).toBeFocused();
+  await door.click();
+  await room.getByRole("link", { name: "Read the case study" }).click();
+  await expect(page).toHaveURL(/\/projects\/opsly$/);
+  await expect(page.locator("h1")).toHaveText("OPSLY");
+  // The room locks page scrolling; leaving through its link must release it.
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+});
+
+test("the contact panel builds an email and closes", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Contact me" }).click();
+  const panel = page.getByRole("dialog", { name: "Say hello" });
+  await panel.getByLabel("Your Name").fill("A & B");
+  const href = await panel.getByRole("link", { name: /Open Pre-filled Email/ }).getAttribute("href");
+  expect(href).toMatch(/^mailto:akshat070906@gmail\.com\?subject=/);
+  expect(href).toContain("A%20%26%20B");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});
+
+test("the year counter follows the selected milestone", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /2022 Wheelchair/ }).click();
+  await expect(page.getByRole("img", { name: "2022" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /INSPIRE Award for/ })).toBeVisible();
+});
+
+test("five taps on the chai cup set off the surprise", async ({ page }) => {
+  await page.goto("/now");
+  const chai = page.getByRole("button", { name: /chai cup/ });
+  for (let i = 0; i < 5; i++) await chai.click();
+  await expect(page.getByText("Secret unlocked")).toBeVisible();
+  await expect(page.locator(".doodle-fall")).toHaveCount(14);
+  await page.getByRole("button", { name: "Dismiss secret note" }).press("Enter");
+  await expect(page.getByText("Secret unlocked")).toBeHidden();
+});
+
 test("the phone menu opens, navigates and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
-  await page.locator("summary", { hasText: "Menu" }).click();
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Skills" }).click();
-  await expect(page.locator("h1")).toHaveText("Skills");
-  await expect(page.locator("header details")).not.toHaveAttribute("open", "");
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  await page.getByRole("dialog", { name: "Mobile Navigation" }).getByRole("link", { name: "Toolbox" }).click();
+  await expect(page.locator("h1")).toHaveText("Skills Workbench");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("resume downloads and no page mentions a CGPA", async ({ page, request }) => {
@@ -141,7 +189,7 @@ test("security headers are set and pages run without policy errors", async ({ pa
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && !m.text().includes("_vercel") && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
-  for (const path of ["/", "/projects/opsly", "/embed", "/contact"]) await page.goto(path);
+  for (const path of ["/", "/projects/opsly", "/embed", "/contact", "/lab"]) await page.goto(path);
   expect(errors.filter((e) => !/404/.test(e))).toEqual([]);
   const headers = (await request.get("/")).headers();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");

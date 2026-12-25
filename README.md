@@ -21,6 +21,9 @@ sitemap, link previews and badges. Without it the site uses `https://builtbyaksh
 | Project name, summary, status, role, links | `data/products.ts` |
 | A case study: diagram, implementation, decisions, limitations | `data/case-studies/<project>.ts` |
 | Skills and which project backs each one | `data/skills.ts` |
+| Doors on the homepage (paint, signs, the two doors without a case study) | `components/ui/ProjectDoors.tsx` |
+| Milestones in the year counter | `components/ui/StoryTimeline.tsx` |
+| Now page and the "Currently building" strip | `data/now.ts` |
 | Resume | Replace `public/Akshat_Gupta_Resume.pdf` |
 
 Remove the resume PDF and every download button disappears on the next build. The source of the current PDF is
@@ -50,4 +53,4 @@ diagrams, and WCAG AA checks on every page at phone and desktop widths.
 ## Old addresses
 
 `/built/<slug>` redirects to `/projects/<slug>`, and `/?ref=<slug>` and `/?ref=qr-<slug>` still work.
-`/toolbox`, `/uses` and `/now` redirect to `/skills`; `/lab` to `/projects`; `/colophon` to the homepage.
+`/toolbox` redirects to `/skills` (the page the menu calls Toolbox).

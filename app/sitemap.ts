@@ -10,6 +10,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/skills",
     "/experience",
     "/contact",
+    "/lab",
+    "/now",
+    "/uses",
+    "/colophon",
     "/security",
   ].map((path) => ({ url: absoluteUrl(path) }));
 }

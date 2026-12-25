@@ -28,7 +28,7 @@ export function DiagramFigure({ diagram }: { diagram: Diagram }) {
           Enlarge diagram
         </button>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-line p-3 sm:p-5" tabIndex={0} role="region" aria-label={`${diagram.title}, scrollable`}>
+      <div className="overflow-x-auto rounded-xl border border-line bg-ink-deep p-3 sm:p-5" tabIndex={0} role="region" aria-label={`${diagram.title}, scrollable`}>
         <div className="min-w-[720px]">
           <DiagramSvg diagram={diagram} id={id} selected={selected} onSelect={setSelected} />
         </div>

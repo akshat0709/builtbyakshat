@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { ProjectRow } from "@/components/ProjectRow";
-import { MoreProjects } from "@/components/MoreProjects";
-import { PRODUCTS } from "@/data/products";
+import { PageHead } from "@/components/ui/PageHead";
+import { ThingsIveBuilt } from "@/components/ui/ThingsIveBuilt";
 
 const description =
   "Case studies by Akshat Gupta: OPSLY, Orange Taxi, Receipt Verifier, SentinelFL, FoodBridge and embedded projects.";
@@ -14,19 +13,15 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  const products = Object.values(PRODUCTS);
   return (
     <>
-      <header className="py-14">
-        <h1 className="text-6xl sm:text-7xl">Projects</h1>
-        <p className="mt-5 max-w-prose text-xl">
+      <PageHead cmd="built" title="Things I've Built">
+        <p>
           Each case study starts with a short overview. The technical detail follows, including what is unfinished and
           what I would change.
         </p>
-      </header>
-      <h2 className="sr-only">Selected work</h2>
-      {products.filter((p) => p.featured).map((p) => <ProjectRow key={p.slug} product={p} />)}
-      <MoreProjects products={products.filter((p) => !p.featured)} />
+      </PageHead>
+      <ThingsIveBuilt />
     </>
   );
 }

@@ -5,7 +5,7 @@ import { PRODUCTS } from "@/data/products";
 import { absoluteUrl } from "@/lib/site";
 import { CopyText } from "./CopyText";
 
-const field = "min-h-[44px] rounded-md border border-muted bg-ground px-3 py-2";
+const field = "min-h-[44px] rounded-xl border-2 border-line font-mono text-sm bg-ground px-3 py-2";
 
 export function EmbedBuilder() {
   const [slug, setSlug] = useState(Object.keys(PRODUCTS)[0]);
@@ -17,7 +17,7 @@ export function EmbedBuilder() {
   const html = `<a href="${target}"><img src="${absoluteUrl(path)}" alt="Built by Akshat Gupta"></a>`;
 
   return (
-    <div className="mt-10 max-w-3xl">
+    <div className="card">
       <div className="flex flex-wrap gap-5">
         <label className="flex flex-col gap-1.5">
           Project
@@ -52,7 +52,7 @@ export function EmbedBuilder() {
 function Snippet({ title, code }: { title: string; code: string }) {
   return (
     <section aria-label={title} className="mt-8">
-      <h2 className="mb-3 text-2xl">{title}</h2>
+      <h2 className="mb-3 text-xl">{title}</h2>
       <pre tabIndex={0} aria-label={`${title} code`} className="mb-3 overflow-x-auto rounded-lg border border-line bg-raised p-4 font-mono text-sm">{code}</pre>
       <CopyText text={code} label={`Copy ${title}`} />
     </section>

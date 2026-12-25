@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EXPLORING, PRACTISED, SKILL_GROUPS } from "@/data/skills";
 import { getProduct } from "@/data/products";
+import { PageHead } from "@/components/ui/PageHead";
 
 const description = "Technical skills of Akshat Gupta, each linked to the project that uses it.";
 
@@ -15,54 +16,55 @@ export const metadata: Metadata = {
 export default function SkillsPage() {
   return (
     <>
-      <header className="py-14">
-        <h1 className="text-6xl sm:text-7xl">Skills</h1>
-        <p className="mt-5 max-w-prose text-xl">
+      <PageHead cmd="toolbox" title="Skills Workbench">
+        <p>
           I do not rate myself in percentages. Each skill links to a project that uses it, so you can judge from the work.
         </p>
-      </header>
+      </PageHead>
 
-      <h2 className="mb-2 text-4xl">Used in projects</h2>
-      {SKILL_GROUPS.map((g) => (
-        <section key={g.title} aria-label={g.title} className="grid gap-x-10 gap-y-4 border-t border-line py-8 lg:grid-cols-[260px_1fr]">
-          <h3 className="text-xl">{g.title}</h3>
-          <dl className="space-y-4">
-            {g.skills.map((s) => (
-              <div key={s.name} className="grid gap-x-8 sm:grid-cols-[220px_1fr]">
-                <dt className="font-semibold">{s.name}</dt>
-                <dd>
-                  {s.note}
+      <div className="space-y-8">
+        {SKILL_GROUPS.map((g, i) => (
+          <section key={g.title} aria-labelledby={`drawer-${i}`} className="card">
+            <h2 id={`drawer-${i}`} className="mb-5 flex flex-wrap items-center gap-3 text-xl sm:text-2xl">
+              <span className="tag tracking-normal">Drawer {String(i + 1).padStart(2, "0")}</span>
+              {g.title}
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+              {g.skills.map((s) => (
+                <li key={s.name} className="tile">
+                  <span className="block font-mono text-sm font-bold">{s.name}</span>
+                  <span className="mt-1 block text-sm leading-snug text-cream/80">{s.note}</span>
                   {s.usedIn.length > 0 && (
-                    <span className="block text-base text-muted">
-                      {s.usedIn.map((slug, i) => (
-                        <span key={slug}>
-                          {i > 0 && ", "}
-                          <Link className="link hover:text-cream" href={`/projects/${slug}`}>{getProduct(slug)!.name}</Link>
-                        </span>
+                    <span className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-xs">
+                      {s.usedIn.map((slug) => (
+                        <Link key={slug} className="link inline-block py-0.5" href={`/projects/${slug}`}>{getProduct(slug)!.name}</Link>
                       ))}
                     </span>
                   )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
-      <div className="grid gap-12 border-t border-line py-12 md:grid-cols-2">
-        <section aria-labelledby="practised">
-          <h2 id="practised" className="text-3xl">Practised in coursework and labs</h2>
-          <p className="mt-4">{PRACTISED.join(", ")}</p>
-          <p className="mt-2 text-base text-muted">I have used these hands-on, but no finished project here depends on them.</p>
-        </section>
-        <section aria-labelledby="exploring">
-          <h2 id="exploring" className="text-3xl">Learning now</h2>
-          <dl className="mt-4 space-y-3">
-            {EXPLORING.map((e) => (
-              <div key={e.name}><dt className="font-semibold">{e.name}</dt><dd className="text-muted">{e.note}</dd></div>
-            ))}
-          </dl>
-        </section>
+        <div className="grid gap-8 md:grid-cols-2">
+          <section aria-labelledby="practised" className="card">
+            <h2 id="practised" className="text-xl">Practised in coursework and labs</h2>
+            <p className="mt-3 font-mono text-sm">{PRACTISED.join(", ")}</p>
+            <p className="mt-3 text-sm text-cream/75">I have used these hands-on, but no finished project here depends on them.</p>
+          </section>
+          <section aria-labelledby="exploring" className="card">
+            <h2 id="exploring" className="text-xl">Learning now</h2>
+            <dl className="mt-3 space-y-3">
+              {EXPLORING.map((e) => (
+                <div key={e.name}>
+                  <dt className="font-mono text-sm font-bold">{e.name}</dt>
+                  <dd className="text-sm text-cream/75">{e.note}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
       </div>
     </>
   );

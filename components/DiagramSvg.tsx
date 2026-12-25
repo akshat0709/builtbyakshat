@@ -1,6 +1,6 @@
 import type { Diagram, DiagramNode } from "@/data/case-studies/types";
 
-const COLOR = { ground: "#12100E", raised: "#1B1815", line: "#5B5047", cream: "#F1E9DE", muted: "#B8ADA0", accent: "#FF8A3D" };
+const COLOR = { ground: "#0A0807", raised: "#1B1613", line: "#5B5047", cream: "#F1E9DE", muted: "#B8ADA0", accent: "#FF8A3D" };
 
 function anchor(n: DiagramNode, spec: string) {
   const side = spec[0];
@@ -120,12 +120,11 @@ export function DiagramSvg({ diagram, id, mini = false, selected, onSelect }: Pr
               fontSize={mini ? 26 : 17}
               fontWeight="650"
               fill={n.key ? COLOR.ground : COLOR.cream}
-              style={mini ? { fontStretch: "75%" } : undefined}
             >
               {label}{" "}
             </text>
             {n.sub && !mini && (
-              <text x={n.x + n.w / 2} y={n.y + n.h / 2 + 18} textAnchor="middle" fontSize="13.5" fill={n.key ? COLOR.ground : COLOR.muted} style={{ fontStretch: "88%" }}>
+              <text x={n.x + n.w / 2} y={n.y + n.h / 2 + 18} textAnchor="middle" fontSize="13.5" fill={n.key ? COLOR.ground : COLOR.muted}>
                 {n.sub}
               </text>
             )}

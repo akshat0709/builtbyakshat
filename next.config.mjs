@@ -55,10 +55,6 @@ const nextConfig = {
       },
       { source: "/built/:path*", destination: "/projects/:path*", permanent: true },
       { source: "/toolbox", destination: "/skills", permanent: true },
-      { source: "/uses", destination: "/skills", permanent: true },
-      { source: "/now", destination: "/skills", permanent: true },
-      { source: "/lab", destination: "/projects", permanent: true },
-      { source: "/colophon", destination: "/", permanent: true },
     ];
   },
 };

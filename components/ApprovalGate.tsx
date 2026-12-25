@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const RECIPIENT = "accounts@tenant.example";
@@ -59,11 +60,18 @@ export function ApprovalGate() {
   }
 
   return (
-    <section aria-labelledby="gate-title" className="rounded-xl border border-line bg-raised">
-      <div className="border-b border-line px-5 py-4 sm:px-6">
-        <h2 id="gate-title" className="text-2xl">Try to send this invoice</h2>
-        <p className="mt-1 text-base text-muted">A small model of the approval rule in OPSLY, running in your browser.</p>
+    <section aria-labelledby="gate-title" className="grid items-center gap-8 rounded-[28px] border border-white/[0.07] bg-forest-deep px-5 py-12 sm:px-10 lg:grid-cols-2 lg:gap-14 lg:px-14 lg:py-16">
+      <div>
+        <h2 id="gate-title" className="font-poster text-5xl uppercase leading-[0.95] text-cream sm:text-6xl xl:text-7xl">
+          Try to send this invoice
+        </h2>
+        <p className="mt-4 max-w-md leading-relaxed text-cream/80">
+          OPSLY will not send an email until its owner approves that exact content. This is a small model of the rule,
+          running in your browser.
+        </p>
+        <Link href="/projects/opsly" className="btn-quiet mt-6">How OPSLY enforces it</Link>
       </div>
+      <div className="card !p-0">
 
       <div className="space-y-4 px-5 py-5 sm:px-6">
         <dl className="grid grid-cols-[5.5rem_1fr] items-center gap-y-3 text-base">
@@ -108,6 +116,7 @@ export function ApprovalGate() {
             </>
           )}
         </div>
+      </div>
       </div>
     </section>
   );
