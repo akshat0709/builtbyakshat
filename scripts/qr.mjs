@@ -9,10 +9,12 @@ const rootDir = path.resolve(__dirname, "..");
 const outputDir = path.join(rootDir, "public", "qr");
 
 // Canonical site URL
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://builtby.akshatgupta.dev";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://builtbyakshat.vercel.app";
 
 // Slugs from the product registry
 const slugs = [
+  "opsly",
+  "receipt-verifier",
   "orange-taxi",
   "autonomous-rescue-robot",
   "animal-detection",

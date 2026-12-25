@@ -1,153 +1,58 @@
-import type { Metadata } from "next";
-import { Anton, Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-import { builderProfile } from "@/data/profile";
-import { SITE_URL } from "@/lib/site";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
-import { Navbar } from "@/components/ui/Navbar";
-import { Footer } from "@/components/ui/Footer";
-import { CursorBlob } from "@/components/ui/CursorBlob";
-import { PageTransition } from "@/components/ui/PageTransition";
+import "./globals.css";
+import { profile, education } from "@/data/profile";
+import { SITE_URL } from "@/lib/site";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 
-const anton = Anton({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-poster",
+const archivo = localFont({
+  src: "./fonts/archivo.woff2",
+  variable: "--font-archivo",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
+const title = "Akshat Gupta, Full-Stack Engineer";
+const description =
+  "Full-stack engineer in Bengaluru. Case studies on business software, ride dispatch, signed receipts and intrusion detection, with architecture, decisions and limitations.";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const siteUrl = SITE_URL;
+export const viewport: Viewport = { themeColor: "#12100E" };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Akshat Gupta | Builder of Orange Taxi and more",
-    template: "%s | Akshat Gupta",
-  },
-  description:
-    "Full-stack developer and CS undergrad (IoT, Cybersecurity & Blockchain) at BMS College of Engineering, Bengaluru. Builder of Orange Taxi, autonomous rescue robots, and real-world systems.",
-  authors: [{ name: builderProfile.name, url: siteUrl }],
-  creator: builderProfile.name,
-  keywords: [
-    "Akshat Gupta",
-    "Builder of Orange Taxi",
-    "Full-Stack Developer",
-    "BMSCE",
-    "Autonomous Search and Rescue Robot",
-    "Animal Detection in Locomotive Tracks",
-    "Supabase",
-    "React",
-    "IoT",
-  ],
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "Akshat Gupta | Builder of Orange Taxi and more",
-    description:
-      "Full-stack developer and CS undergrad (IoT, Cybersecurity & Blockchain) at BMS College of Engineering, Bengaluru. Builder of Orange Taxi, autonomous rescue robots, and real-world systems.",
-    url: siteUrl,
-    siteName: "Akshat Gupta - Built by Akshat",
-    type: "website",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Akshat Gupta | Builder of Orange Taxi and more",
-    description:
-      "Full-stack developer and CS undergrad (IoT, Cybersecurity & Blockchain) at BMS College of Engineering, Bengaluru.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  icons: {
-    icon: "/icon.svg",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: "%s | Akshat Gupta" },
+  description,
+  authors: [{ name: profile.name, url: SITE_URL }],
+  creator: profile.name,
+  openGraph: { title, description, url: "/", siteName: "Akshat Gupta", type: "website", locale: "en_IN" },
+  twitter: { card: "summary_large_image", title, description },
+  icons: { icon: "/icon.svg" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  // Structured JSON-LD schema for Person
-  const personSchema = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: builderProfile.name,
-    jobTitle: "Full-Stack Developer",
-    url: siteUrl,
-    alumniOf: {
-      "@type": "CollegeOrUniversity",
-      name: builderProfile.education.institution,
-    },
-    knowsAbout: [
-      "Full-Stack Development",
-      "React",
-      "TypeScript",
-      "Supabase",
-      "Robotics",
-      "Computer Vision",
-      "Cybersecurity",
-      "IoT",
-    ],
-    sameAs: [
-      builderProfile.contact.github.url,
-      builderProfile.contact.linkedin.url,
-      "https://orange-taxi.com",
-    ],
-  };
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Full-Stack Engineer",
+  url: SITE_URL,
+  alumniOf: { "@type": "CollegeOrUniversity", name: education.institution },
+  sameAs: [profile.github, profile.linkedin],
+};
 
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`dark ${anton.variable} ${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
-    >
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-        />
-      </head>
-      <body className="vesper-canvas text-cream min-h-screen selection:bg-sunny selection:text-ink antialiased">
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
-        <CursorBlob />
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-24 flex flex-col min-h-screen">
-          <Navbar />
-          <div className="flex-1">
-            <PageTransition>{children}</PageTransition>
-          </div>
-          <Footer />
-        </div>
+    <html lang="en" className={archivo.variable}>
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
+        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <SiteHeader />
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-page px-5 outline-none sm:px-8">
+          {children}
+        </main>
+        <SiteFooter />
         <Analytics />
       </body>
     </html>

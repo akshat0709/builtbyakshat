@@ -1,133 +1,153 @@
 import { test, expect } from "@playwright/test";
+import { PRODUCTS } from "../data/products";
+import { CASE_STUDIES } from "../data/case-studies";
+import { SKILL_GROUPS } from "../data/skills";
 
-test.describe("Smoke Tests", () => {
-  test("?ref=orange-taxi redirects to /built/orange-taxi", async ({ page }) => {
-    const response = await page.goto("/?ref=orange-taxi");
-    expect(response?.status()).toBeLessThan(400);
-    await expect(page).toHaveURL(/\/built\/orange-taxi/);
-    await expect(page.locator("h1")).toContainText("Orange Taxi");
-  });
+const slugs = Object.keys(PRODUCTS);
 
-  test("malicious or unknown ref renders safely and does not inject script", async ({
-    page,
-  }) => {
-    const malicious = '<script>alert("xss")</script>';
-    const response = await page.goto(`/?ref=${encodeURIComponent(malicious)}`);
-    expect(response?.status()).toBe(200);
-
-    // Verify page content does not contain raw unescaped script tag
-    const content = await page.content();
-    expect(content).not.toContain('<script>alert("xss")</script>');
-    await expect(page.locator("h1")).toContainText("Akshat Gupta");
-  });
-
-  test("/badge/orange-taxi returns image/svg+xml with product status chip", async ({
-    request,
-  }) => {
-    const response = await request.get("/badge/orange-taxi");
-    expect(response.status()).toBe(200);
-
-    const contentType = response.headers()["content-type"];
-    expect(contentType).toContain("image/svg+xml");
-
-    const body = await response.text();
-    expect(body).toContain("<svg");
-    expect(body).toContain("Built by Akshat Gupta");
-    expect(body).toContain("PRE-LAUNCH");
-  });
-
-  test("/badge/unknown-slug returns valid generic SVG badge", async ({ request }) => {
-    const response = await request.get("/badge/some-unknown-slug");
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("image/svg+xml");
-    const body = await response.text();
-    expect(body).toContain("Built by Akshat Gupta");
-  });
-
-  test("/security and /.well-known/security.txt load successfully", async ({
-    page,
-    request,
-  }) => {
-    // Check HTML page
-    const pageRes = await page.goto("/security");
-    expect(pageRes?.status()).toBe(200);
-    await expect(page.locator("h1")).toContainText("Security Policy");
-    await expect(page.locator("main").getByText("akshat070906@gmail.com")).toBeVisible();
-
-    // Check RFC 9116 text file
-    const txtRes = await request.get("/.well-known/security.txt");
-    expect(txtRes.status()).toBe(200);
-    const txtContent = await txtRes.text();
-    expect(txtContent).toContain("Contact: mailto:akshat070906@gmail.com");
-    expect(txtContent).toContain("Expires:");
-  });
-
-  test("every internal link in the nav resolves with HTTP 200", async ({ page }) => {
-    const navLinks = [
-      "/",
-      "/experience",
-      "/built",
-      "/toolbox",
-      "/lab",
-      "/now",
-      "/contact",
-    ];
-
-    for (const path of navLinks) {
-      const response = await page.goto(path);
-      expect(response?.status(), `Expected ${path} to return 200`).toBe(200);
-      await expect(page.locator("nav[aria-label='Main navigation']")).toBeVisible();
+test("project data is consistent", () => {
+  for (const [slug, p] of Object.entries(PRODUCTS)) {
+    expect(p.slug).toBe(slug);
+    for (const r of p.related) expect(slugs).toContain(r);
+    const study = CASE_STUDIES[slug];
+    for (const d of [study?.architecture, study?.workflow]) {
+      if (!d) continue;
+      const ids = d.nodes.map((n) => n.id);
+      for (const e of d.edges) {
+        expect(ids).toContain(e.from);
+        expect(ids).toContain(e.to);
+      }
     }
-  });
+  }
+  for (const s of SKILL_GROUPS.flatMap((g) => g.skills)) for (const u of s.usedIn) expect(slugs).toContain(u);
+});
 
-  test("/contact.vcf returns valid vCard file", async ({ request }) => {
-    const response = await request.get("/contact.vcf");
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("text/vcard");
-    const body = await response.text();
-    expect(body).toContain("BEGIN:VCARD");
-    expect(body).toContain("FN:Akshat Gupta");
-    expect(body).toContain("EMAIL;TYPE=INTERNET,HOME:akshat070906@gmail.com");
-    expect(body).toContain("END:VCARD");
-  });
+test("old links and printed QR codes reach the case study", async ({ page }) => {
+  for (const slug of slugs) {
+    for (const old of [`/?ref=${slug}`, `/?ref=qr-${slug}`, `/built/${slug}`]) {
+      await page.goto(old);
+      expect(new URL(page.url()).pathname, old).toBe(`/projects/${slug}`);
+    }
+  }
+  for (const [old, now] of [["/built", "/projects"], ["/toolbox", "/skills"], ["/uses", "/skills"], ["/now", "/skills"], ["/lab", "/projects"], ["/colophon", "/"]]) {
+    await page.goto(old);
+    expect(new URL(page.url()).pathname, old).toBe(now);
+  }
+});
 
-  test("Orange Taxi renders all 4 public app links & QR codes, and new project pages load", async ({
-    page,
-    request,
-  }) => {
-    const res = await page.goto("/built/orange-taxi");
+test("an unknown ref shows the homepage and is never echoed", async ({ page }) => {
+  await page.goto(`/?ref=${encodeURIComponent('<script>alert("xss")</script>')}`);
+  await expect(page.locator("h1")).toHaveText("Akshat Gupta");
+  expect(await page.content()).not.toContain('alert("xss")');
+});
+
+test("each case study has its own title, canonical address and preview image", async ({ page, request }) => {
+  for (const slug of slugs) {
+    const res = await page.goto(`/projects/${slug}`);
     expect(res?.status()).toBe(200);
-    await expect(
-      page.locator('a[href="https://apps.apple.com/app/orange-taxi/id6841031813"]')
-    ).toBeVisible();
-    await expect(
-      page.locator('a[href="https://apps.apple.com/app/id6841032658"]')
-    ).toBeVisible();
-    await expect(
-      page.locator('a[href="https://play.google.com/store/apps/details?id=com.orangetaxi.rider"]')
-    ).toBeVisible();
-    await expect(
-      page.locator('a[href="https://play.google.com/store/apps/details?id=com.orangetaxi.chauffeur"]')
-    ).toBeVisible();
+    await expect(page.locator("h1")).toHaveText(PRODUCTS[slug].name);
+    await expect(page).toHaveTitle(`${PRODUCTS[slug].name} | Akshat Gupta`);
+    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(new RegExp(`/projects/${slug}$`));
+    expect(await page.locator('meta[property="og:image"]').getAttribute("content")).toContain(`ref=${slug}`);
+    const og = await request.get(`/api/og?ref=${slug}`);
+    expect(og.headers()["content-type"]).toContain("image/png");
+    expect((await og.body()).length).toBeGreaterThan(5000);
+  }
+});
 
-    for (const qr of [
-      "/qr/orange-taxi-rider-ios.svg",
-      "/qr/orange-taxi-rider-android.svg",
-      "/qr/orange-taxi-driver-ios.svg",
-      "/qr/orange-taxi-driver-android.svg",
-    ]) {
-      const qrRes = await request.get(qr);
-      expect(qrRes.status(), `Expected ${qr} to be served`).toBe(200);
-    }
+test("every internal link and asset on every page resolves", async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const seen = new Set<string>();
+  const queue = ["/", "/embed"];
+  while (queue.length) {
+    const path = queue.pop()!;
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    if (!res.headers()["content-type"]?.includes("text/html")) continue;
+    await page.goto(path);
+    const { urls, missing } = await page.evaluate(() => ({
+      urls: Array.from(document.querySelectorAll<HTMLElement>("a[href], img[src]"))
+        .map((el) => new URL((el.getAttribute("href") ?? el.getAttribute("src"))!, location.href))
+        .filter((u) => u.origin === location.origin)
+        .map((u) => u.pathname + u.search),
+      missing: Array.from(document.querySelectorAll('a[href^="#"]')).map((a) => a.getAttribute("href")!).filter((h) => !document.querySelector(h)),
+    }));
+    expect(missing, `anchors on ${path}`).toEqual([]);
+    queue.push(...urls);
+  }
+  expect(seen.size).toBeGreaterThan(20);
+});
 
-    for (const [path, heading] of [
-      ["/built/sentinelfl", "SentinelFL"],
-      ["/built/foodbridge", "FoodBridge"],
-      ["/built/trojan-demo", "Trojan Horse Attack Demonstration"],
-    ]) {
-      const r = await page.goto(path);
-      expect(r?.status(), `Expected ${path} to return 200`).toBe(200);
-      await expect(page.locator("h1")).toContainText(heading);
-    }
-  });
+test("the approval demo refuses, approves, voids and sends", async ({ page }) => {
+  await page.goto("/");
+  const status = page.getByRole("region", { name: "Try to send this invoice" }).getByRole("status");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(status).toContainText("Refused");
+  await page.getByRole("button", { name: "Approve this content" }).click();
+  await expect(status).toContainText("Approved");
+  await page.getByLabel("Amount").fill("42001");
+  await expect(status).toContainText("voided");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(status).toContainText("Refused");
+  await page.getByRole("button", { name: "Approve this content" }).click();
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(status).toContainText("Sent once");
+  await expect(page.getByLabel("Amount")).toBeDisabled();
+});
+
+test("diagrams work by keyboard and enlarge", async ({ page }) => {
+  await page.goto("/projects/opsly");
+  const figure = page.locator("#architecture figure").first();
+  await figure.getByRole("button", { name: /^Edge Functions/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(figure.locator('[aria-live="polite"]').first()).toContainText("Check the caller first");
+  await figure.getByRole("button", { name: "Enlarge diagram" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Zoom in" }).click();
+  await expect(dialog).toContainText("150%");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("copy link copies the case study address", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/projects/receipt-verifier");
+  await page.getByRole("button", { name: "Copy link" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/projects\/receipt-verifier$/);
+});
+
+test("the phone menu opens, navigates and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.locator("summary", { hasText: "Menu" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Skills" }).click();
+  await expect(page.locator("h1")).toHaveText("Skills");
+  await expect(page.locator("header details")).not.toHaveAttribute("open", "");
+});
+
+test("resume downloads and no page mentions a CGPA", async ({ page, request }) => {
+  await page.goto("/");
+  const href = await page.getByRole("link", { name: "Download resume" }).first().getAttribute("href");
+  const res = await request.get(href!);
+  expect(res.headers()["content-type"]).toContain("application/pdf");
+  for (const path of ["/", "/experience", "/skills"]) {
+    expect((await (await request.get(path)).text()).toLowerCase()).not.toContain("cgpa");
+  }
+});
+
+test("badges, contact card, feeds and security.txt respond", async ({ request }) => {
+  const badge = await request.get("/badge/orange-taxi");
+  expect(badge.headers()["content-type"]).toContain("image/svg+xml");
+  expect(await badge.text()).toContain("PRE-LAUNCH");
+  for (const odd of ["unknown", "constructor", "__proto__"]) {
+    const res = await request.get(`/badge/${odd}`);
+    expect(res.status(), odd).toBe(200);
+    expect(await res.text()).not.toMatch(/undefined|function/);
+  }
+  expect(await (await request.get("/contact.vcf")).text()).toContain("END:VCARD");
+  expect(await (await request.get("/.well-known/security.txt")).text()).toContain("Expires:");
+  expect((await request.get("/projects/opsly/changelog/feed.xml")).headers()["content-type"]).toContain("atom");
+  expect((await request.get("/projects/no-such-project")).status()).toBe(404);
 });

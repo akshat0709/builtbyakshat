@@ -3,188 +3,88 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --bg-color: #0A0807;
-    --text-color: #F1E9DE;
+  html {
     color-scheme: dark;
+    background: #12100e;
+    scroll-padding-top: 5.5rem;
   }
+  body {
+    @apply bg-ground text-cream font-sans text-[17px] leading-[1.6] antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Width is the typographic device: condensed for headings, normal for reading. */
+  h1,
+  h2,
+  .condensed {
+    font-stretch: 75%;
+    font-weight: 700;
+    word-spacing: 0.08em;
+    line-height: 1.02;
+  }
+  h3 {
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  :focus-visible {
+    outline: 2px solid #ff8a3d;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: #ff8a3d;
+    color: #12100e;
+  }
+}
 
+@layer components {
+  .link {
+    @apply underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-md px-5 py-2 text-base font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-ground hover:bg-cream;
+  }
+  .btn-quiet {
+    @apply btn border border-line text-cream hover:border-cream;
+  }
+  .skip-link {
+    @apply absolute left-4 top-[-100px] z-50 rounded-md bg-accent px-4 py-2 font-semibold text-ground focus:top-4;
+  }
+  .copy p + p {
+    @apply mt-4;
+  }
+  .copy code,
+  td code,
+  li code {
+    @apply rounded bg-raised px-1 py-0.5 font-mono text-[0.86em];
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg-color);
-    color: var(--text-color);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-
-  body {
-    min-height: 100vh;
-    font-family: var(--font-body), sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
-  }
-
-  /* Accessible focus indicators */
-  :focus-visible {
-    outline: 2px solid #FF8A3D;
-    outline-offset: 2px;
   }
 }
 
-/* Skip link styling */
-.skip-link {
-  position: absolute;
-  top: -9999px;
-  left: 1rem;
-  z-index: 100;
-  padding: 0.75rem 1.25rem;
-  background-color: #FFD13B;
-  color: #1A1A1A;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.875rem;
-  font-weight: 700;
-  border: 2px solid #1A1A1A;
-  border-radius: 9999px;
-  box-shadow: 3px 3px 0px #1A1A1A;
-}
-
-.skip-link:focus {
-  top: 1rem;
-}
-
-/* Print Styles */
 @media print {
+  html,
   body {
-    background-color: #ffffff !important;
-    color: #1a1a1a !important;
-    font-size: 11pt;
+    background: #fff !important;
+    color: #111 !important;
   }
-
-  .skip-link,
-  nav,
+  header.site,
+  footer.site,
   button,
-  .print\:hidden {
+  .no-print {
     display: none !important;
   }
-
-  header,
-  section,
-  article {
-    border-color: #1a1a1a !important;
-    box-shadow: none !important;
-    break-inside: avoid;
-  }
-
-  a {
-    color: #1a1a1a !important;
-    text-decoration: underline !important;
-  }
-}
-
-/* 3D Perspective & Physics Utilities */
-.perspective-1000 {
-  perspective: 1000px;
-}
-.perspective-1200 {
-  perspective: 1200px;
-}
-.transform-style-3d {
-  transform-style: preserve-3d;
-}
-.backface-hidden {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.tnum {
-  font-variant-numeric: tabular-nums;
-}
-
-/* View transitions for smooth light/dark toggle crossfade */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.35s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Brass plate finish for 3D doors */
-.brass-plate {
-  background: linear-gradient(135deg, #ECC880 0%, #D8A84E 50%, #B8852B 100%);
-  color: #261B07;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.35);
-}
-
-/* Faint dot grid on the page canvas: workshop cutting-mat feel, no blur. */
-.canvas-dots {
-  background-image: radial-gradient(rgba(26, 26, 26, 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-.dark .canvas-dots {
-  background-image: none;
-}
-
-/* ------------------------------------------------------------------ */
-/* Vesperion: cinematic dark canvas, ember glow, film grain            */
-/* ------------------------------------------------------------------ */
-.vesper-canvas {
-  background-color: #0A0807;
-  background-image:
-    radial-gradient(70% 40% at 50% -5%, rgba(255, 110, 40, 0.14) 0%, transparent 70%),
-    radial-gradient(50% 35% at 100% 60%, rgba(255, 110, 40, 0.05) 0%, transparent 70%);
-  background-attachment: fixed;
-}
-.vesper-canvas::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-.vesper-grain {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-.vesper-ember {
-  position: absolute;
-  bottom: -10px;
-  width: 3px;
-  height: 3px;
-  border-radius: 9999px;
-  background: #ffb27a;
-  box-shadow: 0 0 8px 2px rgba(255, 140, 60, 0.8);
-  opacity: 0;
-  animation-name: vesper-rise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-@keyframes vesper-rise {
-  0% { transform: translate(0, 0); opacity: 0; }
-  10% { opacity: 0.9; }
-  70% { opacity: 0.5; }
-  100% { transform: translate(var(--drift, 0px), -620px); opacity: 0; }
-}
-.vesper-marquee {
-  animation: marquee 40s linear infinite;
-}
-.vesper-label {
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
 }

@@ -20,7 +20,7 @@ export interface BuiltByBadgeProps {
  * Universal footer badge to link back to the "About the Builder" page from any software.
  */
 export function BuiltByBadge({
-  siteUrl = process.env.NEXT_PUBLIC_BUILT_BY_URL || "https://builtby.akshatgupta.dev",
+  siteUrl = process.env.NEXT_PUBLIC_BUILT_BY_URL || "https://builtbyakshat.vercel.app",
   refSlug,
   className = "",
 }: BuiltByBadgeProps) {

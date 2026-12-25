@@ -5,7 +5,7 @@
       "startServerReadyPattern": "ready on",
       "url": [
         "http://localhost:3000/",
-        "http://localhost:3000/built/orange-taxi",
+        "http://localhost:3000/projects/opsly",
         "http://localhost:3000/contact"
       ],
       "numberOfRuns": 3

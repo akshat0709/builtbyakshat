@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PRODUCTS } from "@/data/products";
+import { getProduct } from "@/data/products";
 
 interface RouteParams {
   params: {
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const theme = searchParams.get("theme") === "dark" ? "dark" : "light";
   const size = searchParams.get("size") === "sm" ? "sm" : "md";
 
-  const product = PRODUCTS[slug];
+  const product = getProduct(slug);
   const isGeneric = !product;
 
   const status = product ? product.status : null;

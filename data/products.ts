@@ -1,29 +1,7 @@
 export type ProductStatus = "live" | "pre-launch" | "prototype";
 
-export interface BuiltWithItem {
-  tech: string;
-  plainEnglish: string;
-}
-
-export interface ProductMediaItem {
-  src: string;
-  alt: string;
-  caption?: string;
-  width?: number;
-  height?: number;
-}
-
-export interface ProductMedia {
-  screenshots?: ProductMediaItem[];
-  demoVideo?: {
-    src: string;
-    poster?: string;
-  };
-  poster?: string;
-}
-
 export interface ChangelogEntry {
-  date: string; // ISO date string (YYYY-MM-DD)
+  date: string; // YYYY-MM-DD
   title: string;
   note?: string;
 }
@@ -39,57 +17,74 @@ export interface AppStoreLink {
 export interface Product {
   slug: string;
   name: string;
+  /** One sentence: what it is. */
   oneLiner: string;
+  /** One or two sentences: the problem it solves. */
+  problem: string;
   status: ProductStatus;
-  statusNote?: string;
+  /** What the status means for this project, in plain words. */
+  statusNote: string;
   role: string;
   stack: string[];
-  builtWith: BuiltWithItem[];
-  builderNote: string;
+  highlights: string[];
+  /** Featured projects get a large row on the homepage. */
+  featured?: boolean;
   productUrl?: string;
+  productLabel?: string;
   repoUrl?: string;
   appLinks?: AppStoreLink[];
-  feedbackSubject: string;
-  ogTagline: string;
-  media?: ProductMedia;
+  related: string[];
   changelog?: ChangelogEntry[];
 }
 
+export const STATUS_LABEL: Record<ProductStatus, string> = {
+  live: "Live",
+  "pre-launch": "Pre-launch",
+  prototype: "Prototype",
+};
+
+/** Display order. Slugs are permanent: they are in URLs, badges and printed QR codes. */
 export const PRODUCTS: Record<string, Product> = {
+  opsly: {
+    slug: "opsly",
+    name: "OPSLY",
+    oneLiner:
+      "A business operations platform for commercial property companies in India: leases, GST billing, payments, documents, tenants, maintenance, HR and payroll.",
+    problem:
+      "Property companies run rent billing, approvals and staff records across spreadsheets, email and chat. One wrong invoice sent to one tenant is hard to take back.",
+    status: "pre-launch",
+    statusNote: "Deployed and invite-only. Not yet cleared for paying customers.",
+    role: "Owner",
+    stack: ["PostgreSQL", "Supabase", "React 19", "TypeScript", "Deno Edge Functions"],
+    highlights: [
+      "No email leaves without an owner approving that exact content, enforced inside the database",
+      "Row-level security on all 59 public tables",
+      "628 database checks across 19 suites",
+    ],
+    featured: true,
+    productUrl: "https://opsly-pi.vercel.app/",
+    productLabel: "Open OPSLY",
+    related: ["receipt-verifier", "orange-taxi"],
+  },
   "orange-taxi": {
     slug: "orange-taxi",
     name: "Orange Taxi",
-    oneLiner: "Full-stack electric ride-hailing and fleet platform in Delhi NCR.",
+    oneLiner:
+      "An electric ride-hailing service in Delhi NCR, with a rider app, a driver app and an operations dashboard.",
+    problem:
+      "A ride involves two people on two phones and an operator watching both. All three have to agree on what state the ride is in, on mobile networks that drop.",
     status: "pre-launch",
-    role: "Full-Stack Developer Intern",
-    stack: [
-      "Next.js",
-      "TypeScript",
-      "Supabase Realtime",
-      "Nitro",
-      "PostgreSQL",
-      "Tailwind CSS",
+    statusNote: "Rider and driver apps are publicly listed. The service covers selected areas.",
+    role: "Software Developer Intern",
+    stack: ["React", "TypeScript", "TanStack Start", "Supabase Realtime", "PostgreSQL", "Tailwind CSS"],
+    highlights: [
+      "Ride requests, driver location and in-ride chat over Supabase Realtime",
+      "UPI payment flow with generated QR codes",
+      "Role-based access to rider and dispatch records with row-level security",
     ],
-    builtWith: [
-      {
-        tech: "Supabase Realtime",
-        plainEnglish: "Live driver location, ride requests, and in-ride chat engine",
-      },
-      {
-        tech: "Next.js & Nitro",
-        plainEnglish: "The rider/driver web app and the server routes that run dispatch",
-      },
-      {
-        tech: "UPI Payments",
-        plainEnglish: "Dynamic in-app QR code generation for driver cash handovers",
-      },
-      {
-        tech: "PostgreSQL & RLS",
-        plainEnglish: "Role-based data security for rider and fleet dispatch records",
-      },
-    ],
-    builderNote: "[PLACEHOLDER]",
+    featured: true,
     productUrl: "https://orange-taxi.com",
+    productLabel: "Visit orange-taxi.com",
     appLinks: [
       {
         label: "Orange Taxi",
@@ -120,218 +115,129 @@ export const PRODUCTS: Record<string, Product> = {
         qrImage: "/qr/orange-taxi-driver-android.svg",
       },
     ],
-    feedbackSubject: "[Orange Taxi] Feedback",
-    ogTagline:
-      "Electric ride-hailing platform with real-time dispatch, dynamic QR payments, and PWA client.",
-    changelog: [],
+    related: ["opsly", "foodbridge"],
   },
-  "autonomous-rescue-robot": {
-    slug: "autonomous-rescue-robot",
-    name: "Autonomous Search and Rescue Robot",
+  "receipt-verifier": {
+    slug: "receipt-verifier",
+    name: "Receipt Verifier",
     oneLiner:
-      "Obstacle sensing, telemetry, and path planning in GPS-denied disaster environments.",
+      "Signed donation receipts for Indian tax deductions (Sections 80G and 80GGC) that anyone holding the charity's public key can check offline.",
+    problem:
+      "Donation receipts are ordinary PDFs. An edited one looks the same as a real one, and one real receipt can be used in several tax claims.",
     status: "prototype",
-    role: "Lead Hardware & Systems Developer",
-    stack: ["ROS", "Python", "C++", "Microcontrollers", "Sensors"],
-    builtWith: [
-      {
-        tech: "Obstacle Sensing",
-        plainEnglish: "Ultrasonic and infrared telemetry for mapping GPS-denied zones",
-      },
-      {
-        tech: "Telemetry & Path Planning",
-        plainEnglish: "Real-time navigation algorithms avoiding hazardous obstacles",
-      },
-      {
-        tech: "Embedded Microcontrollers",
-        plainEnglish: "Firmware loop coordinating drive motors and sensor buses",
-      },
+    statusNote: "Team project of four. Runs locally or in Docker; no public deployment.",
+    role: "Application layer: decoder, key storage, API and web app",
+    stack: ["C++17", "libsodium", "FastAPI", "PostgreSQL", "React", "TypeScript"],
+    highlights: [
+      "Ed25519 signatures over a fixed binary format: changing one paisa breaks the signature",
+      "Verifies against a public-key registry and ignores any key inside the receipt",
+      "Duplicate claims are stopped by a database constraint",
     ],
-    builderNote: "[PLACEHOLDER]",
-    repoUrl: "https://github.com/akshat0709/AutonomousSearchAndRescueRobot",
-    feedbackSubject: "[Autonomous Rescue Robot] Feedback",
-    ogTagline:
-      "Telemetry, obstacle sensing, and path planning in GPS-denied environments.",
-    changelog: [],
-  },
-  "animal-detection": {
-    slug: "animal-detection",
-    name: "Animal Detection in Locomotive Tracks",
-    oneLiner:
-      "Computer vision with real-time alerts to prevent train-animal collisions.",
-    status: "prototype",
-    role: "Computer Vision Developer",
-    stack: ["Python", "OpenCV", "YOLO", "Computer Vision", "Edge AI"],
-    builtWith: [
-      {
-        tech: "YOLO & Computer Vision",
-        plainEnglish: "Deep learning models detecting wildlife on railway tracks in real time",
-      },
-      {
-        tech: "Real-Time Alert Dispatch",
-        plainEnglish: "Low-latency signaling to notify operators before collision danger zones",
-      },
-      {
-        tech: "Python & OpenCV",
-        plainEnglish: "Video stream processing pipeline tuned for high-speed transit",
-      },
-    ],
-    builderNote: "[PLACEHOLDER]",
-    repoUrl: "https://github.com/akshat0709/AnimalDetection",
-    feedbackSubject: "[Animal Detection] Feedback",
-    ogTagline:
-      "Real-time computer vision alerts to prevent animal collisions on railway tracks.",
-    changelog: [],
+    featured: true,
+    repoUrl: "https://github.com/veervishal-dubey/receipt-verifier",
+    related: ["opsly", "sentinelfl"],
   },
   sentinelfl: {
     slug: "sentinelfl",
     name: "SentinelFL",
     oneLiner:
-      "Federated IoT threat intelligence and intrusion detection platform powered by PyTorch and privacy-preserving FedAvg.",
-    status: "live",
-    role: "Full-Stack & Federated ML Engineer",
-    stack: [
-      "React",
-      "TypeScript",
-      "FastAPI",
-      "PyTorch",
-      "Supabase",
-      "Federated Learning",
-      "Recharts",
+      "IoT botnet detection trained with federated learning, so each client's raw network traffic stays with that client.",
+    problem:
+      "Spotting botnet traffic needs examples from many networks, but network captures are sensitive and owners rarely want to hand them over.",
+    status: "prototype",
+    statusNote: "Research prototype. The public demo runs the interface without the model server.",
+    role: "Detection features, training on uploaded datasets, frontend",
+    stack: ["PyTorch", "FastAPI", "React", "TypeScript", "Supabase"],
+    highlights: [
+      "10 simulated clients, 20 rounds of weighted averaging, 0.984 validation macro-F1",
+      "Dataset adapters that refuse incompatible data rather than guess",
+      "A dataset-level verdict that says when two attacks are too close to call",
     ],
-    builtWith: [
-      {
-        tech: "Federated Averaging (FedAvg)",
-        plainEnglish:
-          "Trains intrusion detection across 10 simulated IoT clients (IID and non-IID) without centralizing raw network captures",
-      },
-      {
-        tech: "PyTorch FLMLP ModelBundles",
-        plainEnglish:
-          "Canonical 39-feature classifier detecting 7 traffic classes, served alongside its own dataset adapter and scaler",
-      },
-      {
-        tech: "Modular Dataset Adapters",
-        plainEnglish:
-          "Schema validation and leak-free preprocessing across CIC IoT 2023, Edge-IIoTset, and N-BaIoT telemetry",
-      },
-      {
-        tech: "FastAPI & React Dashboard",
-        plainEnglish:
-          "Chunked batch inference, single-flow threat simulator, and benchmark analytics backed by Supabase RLS",
-      },
-    ],
-    builderNote: "[PLACEHOLDER]",
+    featured: true,
     productUrl: "https://sentinelfl.vercel.app/",
+    productLabel: "Open the demo",
     repoUrl: "https://github.com/akshat0709/SentinelFL",
-    feedbackSubject: "[SentinelFL] Feedback",
-    ogTagline:
-      "Federated IoT threat intelligence platform for intrusion detection without centralizing raw telemetry.",
-    changelog: [],
+    related: ["receipt-verifier", "foodbridge"],
   },
   foodbridge: {
     slug: "foodbridge",
     name: "FoodBridge",
     oneLiner:
-      "Big Data food redistribution and waste-prediction platform connecting hostel messes with nearby NGOs.",
+      "Matches leftover food from hostel messes with nearby NGOs before it spoils, and forecasts how much will be left over.",
+    problem:
+      "A mess learns what is left only after dinner. By then there are a few hours to find an NGO that is close enough, has a vehicle and will turn up.",
     status: "live",
-    role: "Full-Stack & Data Systems Developer",
-    stack: [
-      "React",
-      "TypeScript",
-      "Express",
-      "MongoDB",
-      "FastAPI",
-      "Scikit-learn",
-      "Leaflet",
+    statusNote: "Public demo with demo accounts and generated data.",
+    role: "Full-stack developer",
+    stack: ["MongoDB", "Express", "React", "TypeScript", "FastAPI", "scikit-learn"],
+    highlights: [
+      "Geospatial matching scored on distance, capacity, deadline and reliability",
+      "Atomic claims: two NGOs cannot reserve the same food",
+      "Every chart can show the query behind it and its execution stats",
     ],
-    builtWith: [
-      {
-        tech: "Geospatial Matching & Atomic Claims",
-        plainEnglish:
-          "MongoDB 2dsphere $geoNear proximity scoring paired with atomic findOneAndUpdate reservations so pickups never double-book",
-      },
-      {
-        tech: "Aggregation & Pipeline Inspector",
-        plainEnglish:
-          "Multi-stage MongoDB pipelines ($facet, $lookup, $dateTrunc) with live explain('executionStats') latency and IXSCAN checks",
-      },
-      {
-        tech: "FastAPI ML Waste Forecasting",
-        plainEnglish:
-          "Scikit-learn microservice (GBDT, Random Forest, Linear Regression) predicting mess surplus with drift checks",
-      },
-      {
-        tech: "RBAC Operations Console",
-        plainEnglish:
-          "Dedicated views for Mess Admins, NGOs, and Platform Admins, plus Leaflet maps and server-side PDFKit reports",
-      },
-    ],
-    builderNote: "[PLACEHOLDER]",
-    productUrl: "https://foodbridge-orpin.vercel.app/admin/overview",
+    productUrl: "https://foodbridge-orpin.vercel.app/",
+    productLabel: "Open the demo",
     repoUrl: "https://github.com/akshat0709/foodbridge",
-    feedbackSubject: "[FoodBridge] Feedback",
-    ogTagline:
-      "Geospatial food redistribution, MongoDB aggregation benchmarking, and ML surplus forecasting.",
-    changelog: [],
+    related: ["orange-taxi", "sentinelfl"],
+  },
+  "autonomous-rescue-robot": {
+    slug: "autonomous-rescue-robot",
+    name: "Search and Rescue Robot",
+    oneLiner:
+      "A Raspberry Pi robot with a live camera, person detection, a servo arm and a browser control panel.",
+    problem:
+      "Someone has to look inside an unsafe space before people go in. A small robot can send back video, temperature and flame readings first.",
+    status: "prototype",
+    statusNote: "Working prototype, controlled over a local network.",
+    role: "Hardware and software",
+    stack: ["Raspberry Pi", "Python", "Flask", "OpenCV", "GPIO"],
+    highlights: [
+      "Stops at 20 cm, looks left and right, then turns to the clearer side",
+      "Live video with person detection running on the Pi",
+      "Timing-sensitive sensor reads isolated in their own thread",
+    ],
+    repoUrl: "https://github.com/akshat0709/AutonomousSearchAndRescueRobot",
+    related: ["animal-detection", "sentinelfl"],
+  },
+  "animal-detection": {
+    slug: "animal-detection",
+    name: "Track Obstacle Warning System",
+    oneLiner:
+      "An Arduino model of a train that senses an animal or object on the track, warns the driver and applies a simulated brake.",
+    problem:
+      "Animals on railway tracks are often seen too late to brake. A warning ahead of the driver's own sightline buys time.",
+    status: "prototype",
+    statusNote: "Educational model. It detects obstacles and movement; it cannot tell what the object is.",
+    role: "Hardware and firmware",
+    stack: ["Arduino Uno", "C++", "Ultrasonic sensor", "PIR sensor", "Servo"],
+    highlights: [
+      "Three distance zones, each with its own light, sound and brake position",
+      "Motion sensor that can trigger the full brake on its own",
+      "A missing echo reads as clear track, a limitation I document",
+    ],
+    repoUrl: "https://github.com/akshat0709/AnimalDetection",
+    related: ["autonomous-rescue-robot"],
   },
   "trojan-demo": {
     slug: "trojan-demo",
-    name: "Trojan Horse Attack Demonstration",
+    name: "Trojan Behaviour Lab",
     oneLiner:
-      "Hands-on cybersecurity demonstration showing how a trojan payload hides inside a benign-looking program and how defenders spot it.",
+      "An isolated lab exercise on how a trojan hides inside a harmless-looking program, and how a defender notices it.",
+    problem:
+      "It is easier to recognise disguised malware once you have watched what it does to a machine.",
     status: "prototype",
-    statusNote:
-      "Not pushed to GitHub yet — source repository link will be added once published.",
-    role: "Cybersecurity Researcher & Builder",
-    stack: [
-      "Cybersecurity",
-      "Payload Behavior Analysis",
-      "Network & Host Telemetry",
-      "Controlled Lab",
+    statusNote: "Lab exercise. The code is not published.",
+    role: "Author",
+    stack: ["Isolated virtual lab", "Process monitoring", "Network monitoring"],
+    highlights: [
+      "Run only in an isolated environment",
+      "Focuses on the process and network signs a defender can check",
     ],
-    builtWith: [
-      {
-        tech: "Trojan Concealment Mechanics",
-        plainEnglish:
-          "Demonstrates in an isolated lab how malicious behavior piggybacks inside a trusted-looking utility",
-      },
-      {
-        tech: "Execution & Telemetry Traces",
-        plainEnglish:
-          "Inspects process activity and outbound signals to expose what happens behind the benign facade",
-      },
-      {
-        tech: "Detection & Defense Walkthrough",
-        plainEnglish:
-          "Highlights practical indicators and defensive checks to catch disguised payloads early",
-      },
-    ],
-    builderNote:
-      "Built as a controlled security lab demonstration. Not pushed to GitHub yet — I'll link the repository once it's published.",
-    feedbackSubject: "[Trojan Horse Attack Demo] Feedback",
-    ogTagline:
-      "Controlled cybersecurity demonstration of trojan horse mechanics and behavioral detection.",
-    changelog: [],
+    related: ["sentinelfl", "receipt-verifier"],
   },
 };
 
-/**
- * Validates a raw query ref parameter against the registry.
- * Returns the matched Product or null. Never returns unvalidated input.
- */
-export function getProductByRef(
-  rawRef: string | null | undefined
-): Product | null {
-  if (!rawRef || typeof rawRef !== "string") {
-    return null;
-  }
-  let sanitized = rawRef.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
-  if (sanitized.startsWith("qr-")) {
-    sanitized = sanitized.slice(3);
-  }
-  if (Object.prototype.hasOwnProperty.call(PRODUCTS, sanitized)) {
-    return PRODUCTS[sanitized];
-  }
-  return null;
+/** Own-property lookup: a slug such as "constructor" must not match Object.prototype. */
+export function getProduct(slug: string): Product | undefined {
+  return Object.prototype.hasOwnProperty.call(PRODUCTS, slug) ? PRODUCTS[slug] : undefined;
 }
